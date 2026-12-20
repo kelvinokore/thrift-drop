@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,7 @@ async function ItemList() {
   const { data: items, error } = await supabase
     .from("items")
     .select("id, name, price, size, category, condition, is_sold, images")
+    .order("is_sold", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -16,7 +18,7 @@ async function ItemList() {
   }
 
   return (
-    <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
       {items?.map((item) => {
         const photo = item.images?.[0];
         return (
@@ -27,7 +29,9 @@ async function ItemList() {
                 <img
                   src={photo}
                   alt={item.name}
-                  className="h-full w-full object-cover"
+                  className={`h-full w-full object-cover ${
+                    item.is_sold ? "opacity-50" : ""
+                  }`}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-gray-500">
@@ -40,7 +44,7 @@ async function ItemList() {
                 </span>
               )}
             </div>
-            <div className="p-4">
+            <div className="p-3">
               <h2 className="font-semibold">{item.name}</h2>
               <p className="text-sm text-gray-500">
                 {item.category} · Size {item.size} ·{" "}
@@ -60,7 +64,15 @@ async function ItemList() {
 export default function Home() {
   return (
     <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-3xl font-bold">Thrift Drop</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold">Thrift Drop</h1>
+        <Link
+          href="/shop"
+          className="rounded bg-white px-4 py-2 text-sm font-semibold text-black"
+        >
+          Shop all
+        </Link>
+      </div>
       <p className="mt-1 text-gray-500">
         One-of-a-kind pieces. Once it&apos;s gone, it&apos;s gone.
       </p>
