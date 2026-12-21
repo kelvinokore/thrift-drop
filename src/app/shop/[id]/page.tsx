@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import AddToCartButton from "@/components/AddToCartButton";
 
 async function ItemDetails({
   params,
@@ -26,14 +27,22 @@ async function ItemDetails({
   if (!item) notFound();
 
   const photos: string[] = item.images ?? [];
-  const index = Math.min(Math.max(Number(photo) || 0, 0), Math.max(photos.length - 1, 0));
+  const index = Math.min(
+    Math.max(Number(photo) || 0, 0),
+    Math.max(photos.length - 1, 0)
+  );
   const mainPhoto = photos[index];
 
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <Link href="/shop" className="text-sm underline">
-        ← Back to shop
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link href="/shop" className="text-sm underline">
+          ← Back to shop
+        </Link>
+        <Link href="/cart" className="text-sm underline">
+          View cart
+        </Link>
+      </div>
 
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div>
@@ -71,7 +80,11 @@ async function ItemDetails({
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="" className="aspect-square w-full object-cover" />
+                  <img
+                    src={url}
+                    alt=""
+                    className="aspect-square w-full object-cover"
+                  />
                 </Link>
               ))}
             </div>
@@ -109,7 +122,9 @@ async function ItemDetails({
             <p className="mt-4 text-gray-300">{item.description}</p>
           )}
 
-          <p className="mt-6 text-sm text-gray-400">
+          <AddToCartButton itemId={item.id} isSold={item.is_sold} />
+
+          <p className="mt-4 text-sm text-gray-400">
             {item.is_sold
               ? "This piece has found its owner. It is sold out."
               : "One of a kind. Once it's gone, it's gone."}
