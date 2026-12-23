@@ -10,101 +10,103 @@ async function ItemsTable() {
   const supabase = await createClient();
   const { data: items, error } = await supabase
     .from("items")
-    .select("id, name, category, size, price, is_sold")
+    .select("id, name, category, department, size, price, is_sold, images")
     .order("created_at", { ascending: false });
 
   return (
     <>
       {error && (
-        <p className="mt-4 text-red-500">Could not load: {error.message}</p>
+        <p className="mt-4 text-red-600">Could not load: {error.message}</p>
       )}
 
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-600 text-gray-400">
-            <tr>
-              <th className="py-2 pr-4">Name</th>
-              <th className="py-2 pr-4">Category</th>
-              <th className="py-2 pr-4">Size</th>
-              <th className="py-2 pr-4">Price</th>
-              <th className="py-2 pr-4">Status</th>
-              <th className="py-2 pr-4"></th>
-              <th className="py-2 pr-4"></th>
-              <th className="py-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {items?.map((item) => (
-              <tr key={item.id} className="border-b border-gray-800">
-                <td className="py-3 pr-4 font-medium">{item.name}</td>
-                <td className="py-3 pr-4">{item.category}</td>
-                <td className="py-3 pr-4">{item.size}</td>
-                <td className="py-3 pr-4">
+      {items && items.length === 0 && (
+        <p className="mt-6 text-gray-700">No items yet. Add your first one.</p>
+      )}
+
+      <ul className="mt-6 space-y-3">
+        {items?.map((item) => {
+          const photo = item.images?.[0];
+          return (
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center gap-3 border-2 border-ink bg-white p-3 shadow-hard-sm"
+            >
+              <div className="h-16 w-16 shrink-0 overflow-hidden border-2 border-ink bg-gray-200">
+                {photo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt="" className="h-full w-full object-cover" />
+                )}
+              </div>
+
+              <div className="min-w-40 flex-1">
+                <p className="font-display text-lg uppercase leading-tight">
+                  {item.name}
+                </p>
+                <p className="text-sm text-gray-700">
+                  {item.department} · {item.category} · Size {item.size}
+                </p>
+                <p className="font-bold">
                   ₦{Number(item.price).toLocaleString()}
-                </td>
-                <td className="py-3 pr-4">
-                  {item.is_sold ? "Sold" : "Available"}
-                </td>
-                <td className="py-3 pr-4">
-                  <Link
-                    href={`/admin/items/${item.id}/edit`}
-                    className="text-sm underline"
+                </p>
+              </div>
+
+              <span
+                className={`border-2 border-ink px-2 py-0.5 text-xs font-bold uppercase ${
+                  item.is_sold ? "bg-[#FF4FA3]" : "bg-[#C6F432]"
+                }`}
+              >
+                {item.is_sold ? "Sold" : "Available"}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/items/${item.id}/edit`}
+                  className="border-2 border-ink bg-white px-3 py-1 text-sm font-bold"
+                >
+                  Edit
+                </Link>
+                <form action={toggleSold}>
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="is_sold" value={String(item.is_sold)} />
+                  <button
+                    type="submit"
+                    className="border-2 border-ink bg-[#FFD400] px-3 py-1 text-sm font-bold"
                   >
-                    Edit
-                  </Link>
-                </td>
-                <td className="py-3 pr-4">
-                  <form action={toggleSold}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <input
-                      type="hidden"
-                      name="is_sold"
-                      value={String(item.is_sold)}
-                    />
-                    <button type="submit" className="text-sm underline">
-                      {item.is_sold ? "Mark available" : "Mark sold"}
-                    </button>
-                  </form>
-                </td>
-                <td className="py-3">
-                  <form action={deleteItem}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button
-                      type="submit"
-                      className="text-sm text-red-500 underline"
-                    >
-                      Delete
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    {item.is_sold ? "Mark available" : "Mark sold"}
+                  </button>
+                </form>
+                <form action={deleteItem}>
+                  <input type="hidden" name="id" value={item.id} />
+                  <button
+                    type="submit"
+                    className="border-2 border-ink bg-white px-3 py-1 text-sm font-bold text-red-600"
+                  >
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }
 
 export default function AdminItemsPage() {
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Items</h1>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/admin/items/new"
-            className="rounded bg-white px-3 py-1 text-sm font-semibold text-black"
-          >
-            + Add item
-          </Link>
-          <Link href="/admin" className="text-sm underline">
-            Back to dashboard
-          </Link>
-        </div>
+    <main className="mx-auto max-w-5xl p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-4xl uppercase">Items</h1>
+        <Link
+          href="/admin/items/new"
+          className="border-2 border-ink bg-ink px-4 py-2 text-sm font-bold uppercase text-lime shadow-hard-sm"
+        >
+          + Add item
+        </Link>
       </div>
 
-      <Suspense fallback={<p className="mt-6">Loading items...</p>}>
+      <Suspense fallback={<p className="mt-6 text-gray-600">Loading items...</p>}>
         <ItemsTable />
       </Suspense>
     </main>

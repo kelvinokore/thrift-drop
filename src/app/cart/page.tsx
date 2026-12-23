@@ -57,24 +57,27 @@ export default function CartPage() {
   const total = available.reduce((sum, r) => sum + Number(r.item!.price), 0);
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <main className="mx-auto max-w-2xl p-4 md:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Your cart</h1>
-        <Link href="/shop" className="text-sm underline">
+        <h1 className="font-display text-4xl uppercase">Your cart</h1>
+        <Link href="/shop" className="text-sm font-bold underline">
           Keep shopping
         </Link>
       </div>
 
-      {loading && <p className="mt-6 text-gray-500">Checking your items...</p>}
-      {error && <p className="mt-6 text-red-500">Could not check items: {error}</p>}
+      {loading && <p className="mt-6 text-gray-700">Checking your items...</p>}
+      {error && <p className="mt-6 text-red-600">Could not check items: {error}</p>}
 
       {!loading && ids.length === 0 && (
-        <p className="mt-6 text-gray-400">
-          Your cart is empty.{" "}
-          <Link href="/shop" className="underline">
+        <div className="mt-6 border-2 border-ink bg-white p-6 text-center shadow-hard-sm">
+          <p className="font-display text-2xl uppercase">Nothing dey here yet</p>
+          <Link
+            href="/shop"
+            className="mt-4 inline-block border-2 border-ink bg-lime px-5 py-2 font-bold uppercase"
+          >
             Go to the shop
           </Link>
-        </p>
+        </div>
       )}
 
       {!loading && ids.length > 0 && (
@@ -86,38 +89,40 @@ export default function CartPage() {
               return (
                 <li
                   key={id}
-                  className="flex items-center gap-3 rounded-xl border p-3"
+                  className="flex items-center gap-3 border-2 border-ink bg-white p-3 shadow-hard-sm"
                 >
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded bg-gray-800">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden border-2 border-ink bg-gray-200">
                     {photo && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={photo}
                         alt=""
                         className={`h-full w-full object-cover ${
-                          gone ? "opacity-40" : ""
+                          gone ? "opacity-40 grayscale" : ""
                         }`}
                       />
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold">
+                    <p className="font-display text-lg uppercase leading-tight">
                       {item ? item.name : "This item"}
                     </p>
                     {gone ? (
-                      <p className="text-sm font-bold text-red-500">
+                      <p className="mt-1 inline-block border-2 border-ink bg-[#FF4FA3] px-2 text-sm font-bold">
                         No longer available
                       </p>
                     ) : (
-                      <p className="text-sm text-gray-400">
-                        Size {item!.size} · ₦
-                        {Number(item!.price).toLocaleString()}
+                      <p className="text-sm text-gray-700">
+                        Size {item!.size} ·{" "}
+                        <span className="font-bold">
+                          ₦{Number(item!.price).toLocaleString()}
+                        </span>
                       </p>
                     )}
                   </div>
                   <button
                     onClick={() => removeFromCart(id)}
-                    className="text-sm text-red-500 underline"
+                    className="border-2 border-ink bg-white px-3 py-1 text-sm font-bold text-red-600"
                   >
                     Remove
                   </button>
@@ -126,9 +131,9 @@ export default function CartPage() {
             })}
           </ul>
 
-          <div className="mt-6 flex items-center justify-between border-t border-gray-700 pt-4">
-            <span className="text-lg">Total</span>
-            <span className="text-2xl font-bold">
+          <div className="mt-6 flex items-center justify-between border-t-4 border-ink pt-4">
+            <span className="text-lg font-bold uppercase">Total</span>
+            <span className="border-2 border-ink bg-lime px-3 py-1 text-2xl font-bold">
               ₦{total.toLocaleString()}
             </span>
           </div>
@@ -136,12 +141,12 @@ export default function CartPage() {
           {available.length > 0 ? (
             <Link
               href="/checkout"
-              className="mt-4 block w-full rounded bg-white p-3 text-center font-semibold text-black"
+              className="mt-4 block w-full border-2 border-ink bg-ink p-3 text-center font-bold uppercase text-lime shadow-hard-sm"
             >
               Go to checkout
             </Link>
           ) : (
-            <p className="mt-4 text-sm text-gray-400">
+            <p className="mt-4 text-sm text-gray-700">
               Nothing in your cart is available right now.
             </p>
           )}

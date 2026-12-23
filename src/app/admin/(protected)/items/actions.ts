@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAX_PHOTOS = 4;
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB
+const DEPARTMENTS = ["men", "women", "kids", "teens", "unisex"];
 
 export async function deleteItem(formData: FormData) {
   const id = String(formData.get("id") ?? "");
@@ -41,15 +42,17 @@ export async function updateItem(formData: FormData) {
   const category = String(formData.get("category") ?? "").trim();
   const size = String(formData.get("size") ?? "").trim();
   const price = Number(formData.get("price"));
+  const department = String(formData.get("department") ?? "unisex");
 
   if (!name || !category || !size || !(price > 0)) {
     back("Please fill name, category, size and a price");
   }
+  if (!DEPARTMENTS.includes(department)) {
+    back("Please choose a department");
+  }
 
-  // Photos already on the item that the admin chose to keep
   const keptUrls = formData.getAll("keep").map(String);
 
-  // New photos
   const files = formData
     .getAll("photos")
     .filter((f): f is File => f instanceof File && f.size > 0);
@@ -85,6 +88,7 @@ export async function updateItem(formData: FormData) {
       price,
       size,
       category,
+      department,
       condition: String(formData.get("condition")),
       brand: String(formData.get("brand") ?? "").trim() || null,
       images: [...keptUrls, ...newUrls],
@@ -94,6 +98,7 @@ export async function updateItem(formData: FormData) {
   if (error) back(error.message);
 
   revalidatePath("/admin/items");
+  revalidatePath("/shop");
   revalidatePath("/");
   redirect("/admin/items");
 }

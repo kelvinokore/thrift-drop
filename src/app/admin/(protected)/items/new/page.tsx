@@ -17,26 +17,41 @@ async function NewItemForm({
   const { data: rows } = await supabase.from("items").select("category");
   const categories = [...new Set((rows ?? []).map((r) => r.category))];
 
-  const input = "w-full rounded border border-gray-500 bg-transparent p-2";
+  const input = "w-full border-2 border-ink bg-white p-3";
 
   return (
     <main className="mx-auto max-w-xl p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Add item</h1>
-        <Link href="/admin/items" className="text-sm underline">
+        <h1 className="font-display text-4xl uppercase">Add item</h1>
+        <Link href="/admin/items" className="text-sm font-bold underline">
           Back to items
         </Link>
       </div>
 
-      {error && <p className="mt-4 text-red-500">{error}</p>}
+      {error && (
+        <p className="mt-4 border-2 border-ink bg-[#FF4FA3] p-3 font-bold">
+          {error}
+        </p>
+      )}
 
-      <form action={createItem} className="mt-6 space-y-4">
+      <form
+        action={createItem}
+        className="mt-6 space-y-4 border-2 border-ink bg-white p-4 shadow-hard-sm"
+      >
         <input name="name" placeholder="Name (e.g. Vintage Denim Jacket)" required className={input} />
         <textarea name="description" placeholder="Description" rows={3} className={input} />
         <input name="price" type="number" min="1" step="1" placeholder="Price in ₦" required className={input} />
         <input name="size" placeholder="Size (e.g. M, 42, One size)" required className={input} />
 
-        <input name="category" list="category-list" placeholder="Category (type or pick)" required className={input} />
+        <select name="department" defaultValue="unisex" className={input}>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+          <option value="kids">Kids</option>
+          <option value="teens">Teens</option>
+          <option value="unisex">Unisex</option>
+        </select>
+
+        <input name="category" list="category-list" placeholder="Category (type or pick, e.g. Shoes)" required className={input} />
         <datalist id="category-list">
           {categories.map((c) => (
             <option key={c} value={c} />
@@ -53,19 +68,16 @@ async function NewItemForm({
         <input name="brand" placeholder="Brand (optional)" className={input} />
 
         <div>
-          <label className="mb-1 block text-sm text-gray-400">
+          <label className="mb-1 block text-sm font-bold">
             Photos (up to 4, each under 4 MB)
           </label>
-          <input
-            name="photos"
-            type="file"
-            accept="image/*"
-            multiple
-            className={input}
-          />
+          <input name="photos" type="file" accept="image/*" multiple className={input} />
         </div>
 
-        <button type="submit" className="w-full rounded bg-white p-2 font-semibold text-black">
+        <button
+          type="submit"
+          className="w-full border-2 border-ink bg-ink p-3 font-bold uppercase text-lime shadow-hard-sm"
+        >
           Save item
         </button>
       </form>

@@ -34,49 +34,54 @@ async function ItemDetails({
   const mainPhoto = photos[index];
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto max-w-4xl p-4 md:p-6">
       <div className="flex items-center justify-between">
-        <Link href="/shop" className="text-sm underline">
+        <Link href="/shop" className="text-sm font-bold underline">
           ← Back to shop
         </Link>
-        <Link href="/cart" className="text-sm underline">
+        <Link href="/cart" className="text-sm font-bold underline">
           View cart
         </Link>
       </div>
 
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-xl border bg-gray-800">
+          <div className="relative aspect-square overflow-hidden border-2 border-ink bg-gray-200 shadow-hard">
             {mainPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={mainPhoto}
                 alt={item.name}
                 className={`h-full w-full object-cover ${
-                  item.is_sold ? "opacity-50" : ""
+                  item.is_sold ? "opacity-40 grayscale" : ""
                 }`}
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-sm text-gray-500">
+              <div className="flex h-full items-center justify-center text-sm font-bold text-gray-500">
                 No photo yet
               </div>
             )}
             {item.is_sold && (
-              <span className="absolute left-3 top-3 rounded bg-black px-3 py-1 text-sm font-bold text-white">
-                SOLD OUT
-              </span>
+              <div className="absolute left-3 top-3 -rotate-6 border-2 border-ink bg-ink px-3 py-1 text-center text-lime">
+                <p className="font-display text-2xl uppercase leading-none">
+                  Sold out
+                </p>
+                <p className="text-xs font-bold uppercase tracking-widest">
+                  e don go
+                </p>
+              </div>
             )}
           </div>
 
           {photos.length > 1 && (
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-4 grid grid-cols-4 gap-2">
               {photos.map((url, i) => (
                 <Link
                   key={url}
                   href={`/shop/${item.id}?photo=${i}`}
                   scroll={false}
-                  className={`overflow-hidden rounded border ${
-                    i === index ? "border-white" : "border-gray-700"
+                  className={`overflow-hidden border-2 ${
+                    i === index ? "border-ink shadow-hard-sm" : "border-gray-400"
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -92,39 +97,40 @@ async function ItemDetails({
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold">{item.name}</h1>
-          <p className="mt-2 text-3xl font-bold">
+          <h1 className="font-display text-4xl uppercase leading-tight">
+            {item.name}
+          </h1>
+          <p className="mt-3 inline-block border-2 border-ink bg-lime px-3 py-1 text-3xl font-bold">
             ₦{Number(item.price).toLocaleString()}
           </p>
 
-          <dl className="mt-4 space-y-1 text-sm">
-            <div className="flex gap-2">
-              <dt className="text-gray-400">Category:</dt>
-              <dd>{item.category}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-gray-400">Size:</dt>
-              <dd>{item.size}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-gray-400">Condition:</dt>
-              <dd>{item.condition.replace(/_/g, " ")}</dd>
-            </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
+            <span className="border-2 border-ink bg-white px-2 py-0.5 capitalize">
+              {item.department}
+            </span>
+            <span className="border-2 border-ink bg-white px-2 py-0.5">
+              {item.category}
+            </span>
+            <span className="border-2 border-ink bg-[#FFD400] px-2 py-0.5">
+              Size {item.size}
+            </span>
+            <span className="border-2 border-ink bg-[#FF4FA3] px-2 py-0.5 capitalize">
+              {item.condition.replace(/_/g, " ")}
+            </span>
             {item.brand && (
-              <div className="flex gap-2">
-                <dt className="text-gray-400">Brand:</dt>
-                <dd>{item.brand}</dd>
-              </div>
+              <span className="border-2 border-ink bg-[#2B4BFF] px-2 py-0.5 text-white">
+                {item.brand}
+              </span>
             )}
-          </dl>
+          </div>
 
           {item.description && (
-            <p className="mt-4 text-gray-300">{item.description}</p>
+            <p className="mt-4 text-gray-800">{item.description}</p>
           )}
 
           <AddToCartButton itemId={item.id} isSold={item.is_sold} />
 
-          <p className="mt-4 text-sm text-gray-400">
+          <p className="mt-4 text-sm text-gray-700">
             {item.is_sold
               ? "This piece has found its owner. It is sold out."
               : "One of a kind. Once it's gone, it's gone."}

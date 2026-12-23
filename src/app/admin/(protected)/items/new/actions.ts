@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAX_PHOTOS = 4;
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB
+const DEPARTMENTS = ["men", "women", "kids", "teens", "unisex"];
 
 export async function createItem(formData: FormData) {
   const supabase = await createClient();
@@ -13,12 +14,15 @@ export async function createItem(formData: FormData) {
   const category = String(formData.get("category") ?? "").trim();
   const size = String(formData.get("size") ?? "").trim();
   const price = Number(formData.get("price"));
+  const department = String(formData.get("department") ?? "unisex");
 
   if (!name || !category || !size || !(price > 0)) {
     redirect("/admin/items/new?error=Please+fill+name,+category,+size+and+a+price");
   }
+  if (!DEPARTMENTS.includes(department)) {
+    redirect("/admin/items/new?error=Please+choose+a+department");
+  }
 
-  // Photos: keep only real image files
   const files = formData
     .getAll("photos")
     .filter((f): f is File => f instanceof File && f.size > 0);
@@ -35,7 +39,6 @@ export async function createItem(formData: FormData) {
     }
   }
 
-  // Upload each photo to the item-images bucket
   const imageUrls: string[] = [];
   for (const file of files) {
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -59,6 +62,7 @@ export async function createItem(formData: FormData) {
     price,
     size,
     category,
+    department,
     condition: String(formData.get("condition")),
     brand: String(formData.get("brand") ?? "").trim() || null,
     images: imageUrls,
