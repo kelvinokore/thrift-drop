@@ -84,6 +84,14 @@ export default function CheckoutPage() {
       return;
     }
 
+    // Tell the shop owner a new order arrived (never blocks the customer)
+    fetch("/api/notify-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: data }),
+      keepalive: true,
+    }).catch(() => {});
+
     clearCart();
     router.push(`/order/${data}`);
   }
@@ -171,7 +179,7 @@ export default function CheckoutPage() {
               <textarea name="address" placeholder="Delivery address" rows={3} required className={input} />
 
               <p className="text-sm text-mist">
-                No payment is taken online. We will contact you to arrange payment and delivery.
+                You pay by bank transfer after placing the order. We will show the account details on the next page.
               </p>
 
               <button

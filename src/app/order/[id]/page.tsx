@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { PAYMENT } from "@/lib/shop-config";
 
 type OrderData = {
   id: string;
@@ -38,6 +39,13 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
   if (error || !data) notFound();
   const order = data as OrderData;
 
+  const ref = order.id.slice(0, 8).toUpperCase();
+  const amount = Number(order.total).toLocaleString();
+  const whatsappText = `Hi Thrift Drop, I have paid for order ${ref}. Name: ${order.customer_name}. Amount: ₦${amount}.`;
+  const whatsappHref = `https://wa.me/${PAYMENT.whatsapp}?text=${encodeURIComponent(
+    whatsappText
+  )}`;
+
   return (
     <main className="mx-auto max-w-2xl p-4 md:p-6">
       <div className="rounded-2xl border border-lime bg-night-2 p-5">
@@ -45,10 +53,53 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
           Order placed ✓
         </h1>
         <p className="mt-2 text-bone/85">
-          Thank you, {order.customer_name}. We will contact you on {order.phone}{" "}
-          to arrange payment and delivery.
+          Thank you, {order.customer_name}. Your pieces are reserved for you.
+          Please pay by bank transfer to confirm your order.
         </p>
       </div>
+
+      {order.status === "pending" && (
+        <div className="mt-4 rounded-2xl border border-night-3 bg-night-2 p-5">
+          <h2 className="font-display text-2xl uppercase">How to pay</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-mist">Bank</dt>
+              <dd className="font-semibold">{PAYMENT.bankName}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-mist">Account name</dt>
+              <dd className="font-semibold">{PAYMENT.accountName}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-mist">Account number</dt>
+              <dd className="font-mono text-lg font-bold text-lime">
+                {PAYMENT.accountNumber}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-mist">Amount to send</dt>
+              <dd className="text-lg font-bold text-lime">₦{amount}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-mist">Narration / reference</dt>
+              <dd className="font-mono font-bold">{ref}</dd>
+            </div>
+          </dl>
+
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 block w-full rounded-full bg-lime p-3 text-center font-bold text-ink"
+          >
+            I have paid · send proof on WhatsApp
+          </a>
+          <p className="mt-3 text-xs text-mist">
+            We confirm your order once the money reaches us. Unpaid orders may be
+            released so someone else can buy the piece.
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 space-y-1 rounded-xl border border-night-3 bg-night-2 p-4 text-sm">
         <p className="break-all">
@@ -64,6 +115,9 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
           >
             {order.status}
           </span>
+        </p>
+        <p>
+          <span className="text-mist">Phone:</span> {order.phone}
         </p>
         <p>
           <span className="text-mist">Delivery address:</span> {order.address}
@@ -92,18 +146,17 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mt-6 flex items-center justify-between border-t border-night-3 pt-4">
         <span className="text-lg font-semibold">Total</span>
-        <span className="text-2xl font-bold text-lime">
-          ₦{Number(order.total).toLocaleString()}
-        </span>
+        <span className="text-2xl font-bold text-lime">₦{amount}</span>
       </div>
 
       <p className="mt-6 text-sm text-mist">
-        Save this page&apos;s address to check on your order later.
+        Save this page&apos;s address to check on your order later. The status
+        above updates when we confirm and ship it.
       </p>
 
       <Link
         href="/shop"
-        className="mt-4 block w-full rounded-full bg-lime p-3 text-center font-bold text-ink"
+        className="mt-4 block w-full rounded-full border border-night-3 p-3 text-center font-bold hover:border-lime"
       >
         Keep shopping
       </Link>
