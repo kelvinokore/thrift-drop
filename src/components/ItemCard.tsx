@@ -11,11 +11,19 @@ export type CardItem = {
   images: string[] | null;
 };
 
-export default function ItemCard({ item }: { item: CardItem }) {
+export default function ItemCard({
+  item,
+  className = "",
+}: {
+  item: CardItem;
+  className?: string;
+}) {
   const photo = item.images?.[0];
 
   return (
-    <li className="overflow-hidden rounded-xl border border-night-3 bg-night-2 transition hover:border-lime">
+    <li
+      className={`tv-tile overflow-hidden rounded-xl border border-night-3 bg-night-2 hover:border-lime ${className}`}
+    >
       <Link href={`/shop/${item.id}`} className="block">
         <div className="relative aspect-square bg-night-3">
           {photo ? (

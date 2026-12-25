@@ -78,10 +78,66 @@ a {
   animation: drift 18s ease-in-out infinite reverse;
 }
 
+/* TV style: glowing banner text and focus tiles */
+@keyframes tvglow {
+  0%,
+  100% {
+    text-shadow: 0 0 8px rgba(198, 244, 50, 0.35),
+      0 0 22px rgba(198, 244, 50, 0.2);
+  }
+  50% {
+    text-shadow: 0 0 14px rgba(198, 244, 50, 0.9),
+      0 0 38px rgba(198, 244, 50, 0.55);
+  }
+}
+
+@keyframes tvfocus {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px #c6f432, 0 0 14px rgba(198, 244, 50, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #c6f432, 0 0 26px rgba(198, 244, 50, 0.75);
+  }
+}
+
+.tv-glow {
+  animation: tvglow 3s ease-in-out infinite;
+}
+
+.tv-tile {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tv-tile:hover,
+.tv-tile:focus-visible {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 2px #c6f432, 0 0 24px rgba(198, 244, 50, 0.5);
+  position: relative;
+  z-index: 2;
+}
+
+.tv-focus {
+  transform: scale(1.05);
+  animation: tvfocus 2.4s ease-in-out infinite;
+  position: relative;
+  z-index: 2;
+}
+
+.row-scroll {
+  scrollbar-width: none;
+}
+
+.row-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .blob-a,
-  .blob-b {
+  .blob-b,
+  .tv-glow,
+  .tv-focus {
     animation: none;
   }
 }

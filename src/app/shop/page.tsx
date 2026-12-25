@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ItemCard from "@/components/ItemCard";
+import ChannelTiles from "@/components/ChannelTiles";
 
 type Params = {
   department?: string;
@@ -10,14 +11,6 @@ type Params = {
   size?: string;
   condition?: string;
 };
-
-const DEPARTMENTS = [
-  { value: "men", label: "Men" },
-  { value: "women", label: "Women" },
-  { value: "kids", label: "Kids" },
-  { value: "teens", label: "Teens" },
-  { value: "unisex", label: "Unisex" },
-];
 
 const CONDITIONS = [
   { value: "new_with_tags", label: "New with tags" },
@@ -78,6 +71,14 @@ function FilterGroup({
   );
 }
 
+function activeTile(params: Params) {
+  if (params.department) return params.department.toLowerCase();
+  const cat = params.category?.toLowerCase();
+  if (cat === "shoes" || cat === "underwear") return cat;
+  if (params.category) return undefined;
+  return "all";
+}
+
 async function ShopContent({
   searchParams,
 }: {
@@ -110,14 +111,9 @@ async function ShopContent({
 
   return (
     <>
-      <div className="mt-6 space-y-4">
-        <FilterGroup
-          title="Department"
-          options={DEPARTMENTS}
-          active={params.department}
-          current={params}
-          field="department"
-        />
+      <ChannelTiles active={activeTile(params)} />
+
+      <div className="mt-4 space-y-4">
         <FilterGroup
           title="Category"
           options={categories.map((c) => ({ value: c, label: c }))}
@@ -154,7 +150,7 @@ async function ShopContent({
         </p>
       )}
 
-      <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <ul className="mt-6 grid grid-cols-2 gap-4 px-1 lg:grid-cols-3">
         {items?.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}

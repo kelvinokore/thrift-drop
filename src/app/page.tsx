@@ -2,38 +2,79 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import ItemCard from "@/components/ItemCard";
+import ItemCard, { type CardItem } from "@/components/ItemCard";
+import ChannelTiles from "@/components/ChannelTiles";
 
-const LANES = [
-  { label: "Men", href: "/shop?department=men", img: "/lanes/men.jpg" },
-  { label: "Women", href: "/shop?department=women", img: "/lanes/women.jpg" },
-  { label: "Kids", href: "/shop?department=kids", img: "/lanes/kids.jpg" },
-  { label: "Teens", href: "/shop?department=teens", img: "/lanes/teens.jpg" },
-  { label: "Shoes", href: "/shop?category=Shoes", img: "/lanes/shoes.jpg" },
-  { label: "Underwear", href: "/shop?category=Underwear", img: "/lanes/underwear.jpg" },
-];
+const SELECT = "id, name, price, size, category, condition, is_sold, images";
 
-async function FreshDrops() {
+function Row({
+  title,
+  href,
+  items,
+}: {
+  title: string;
+  href: string;
+  items: CardItem[];
+}) {
+  return (
+    <section className="mt-10">
+      <div className="flex items-end justify-between">
+        <h2 className="font-display text-3xl uppercase">{title}</h2>
+        <Link href={href} className="text-sm font-semibold text-lime underline">
+          See all
+        </Link>
+      </div>
+      <ul className="row-scroll flex snap-x gap-4 overflow-x-auto px-2 py-4">
+        {items.map((item) => (
+          <ItemCard
+            key={item.id}
+            item={item}
+            className="w-44 shrink-0 snap-start md:w-52"
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function Rows() {
   await connection();
 
   const supabase = await createClient();
-  const { data: items, error } = await supabase
+
+  const fresh = await supabase
     .from("items")
-    .select("id, name, price, size, category, condition, is_sold, images")
+    .select(SELECT)
     .order("is_sold", { ascending: true })
     .order("created_at", { ascending: false })
-    .limit(6);
+    .limit(8);
 
-  if (error) {
-    return <p className="text-red-400">Could not load items: {error.message}</p>;
+  const budget = await supabase
+    .from("items")
+    .select(SELECT)
+    .eq("is_sold", false)
+    .lte("price", 10000)
+    .order("price", { ascending: true })
+    .limit(8);
+
+  if (fresh.error) {
+    return (
+      <p className="mt-10 text-red-400">
+        Could not load items: {fresh.error.message}
+      </p>
+    );
   }
 
+  const freshItems = (fresh.data ?? []) as CardItem[];
+  const budgetItems = (budget.data ?? []) as CardItem[];
+
   return (
-    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-      {items?.map((item) => (
-        <ItemCard key={item.id} item={item} />
-      ))}
-    </ul>
+    <>
+      <Row title="Fresh drops" href="/shop" items={freshItems} />
+      {budgetItems.length > 0 && (
+        <Row title="Under ₦10,000" href="/shop" items={budgetItems} />
+      )}
+    </>
   );
 }
 
@@ -64,10 +105,10 @@ export default function Home() {
         />
 
         <div className="relative px-6 py-14 md:px-12 md:py-24">
-          <p className="text-xs font-bold uppercase tracking-widest text-lime">
+          <span className="inline-block rounded-full bg-lime px-3 py-1 text-xs font-bold uppercase tracking-widest text-ink">
             Okrika, but make it clean
-          </p>
-          <h1 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+          </span>
+          <h1 className="tv-glow mt-4 font-display text-5xl uppercase leading-none md:text-7xl">
             Fits with
             <br />a story.
           </h1>
@@ -76,45 +117,21 @@ export default function Home() {
           </p>
           <Link
             href="/shop"
-            className="mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-ink"
+            className="tv-tile mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-ink"
           >
             Shop all drops
           </Link>
         </div>
       </section>
 
-      <section className="mt-10">
-        <h2 className="font-display text-3xl uppercase">Pick your lane</h2>
-        <div className="mt-4 grid grid-cols-3 gap-4 md:grid-cols-6">
-          {LANES.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="group flex flex-col items-center gap-2"
-            >
-              <span
-                className="aspect-square w-full max-w-24 rounded-full border border-night-3 bg-night-2 bg-cover bg-center transition group-hover:border-lime"
-                style={{ backgroundImage: `url(${l.img})` }}
-              />
-              <span className="text-sm font-semibold">{l.label}</span>
-            </Link>
-          ))}
-        </div>
+      <section className="mt-8">
+        <h2 className="font-display text-3xl uppercase">Channels</h2>
+        <ChannelTiles />
       </section>
 
-      <section className="mt-10">
-        <div className="flex items-end justify-between">
-          <h2 className="font-display text-3xl uppercase">Fresh drops</h2>
-          <Link href="/shop" className="text-sm font-semibold text-lime underline">
-            See all
-          </Link>
-        </div>
-        <div className="mt-4">
-          <Suspense fallback={<p className="text-mist">Loading drops...</p>}>
-            <FreshDrops />
-          </Suspense>
-        </div>
-      </section>
+      <Suspense fallback={<p className="mt-10 text-mist">Loading drops...</p>}>
+        <Rows />
+      </Suspense>
     </main>
   );
 }
