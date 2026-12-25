@@ -17,11 +17,11 @@ type OrderData = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-  pending: "bg-[#FFD400]",
+  pending: "bg-[#FFD400] text-ink",
   confirmed: "bg-[#2B4BFF] text-white",
   shipped: "bg-[#8A4DFF] text-white",
-  delivered: "bg-[#C6F432]",
-  cancelled: "bg-[#FF4FA3]",
+  delivered: "bg-lime text-ink",
+  cancelled: "bg-[#FF4FA3] text-ink",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,33 +40,33 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <main className="mx-auto max-w-2xl p-4 md:p-6">
-      <div className="border-4 border-ink bg-lime p-5 shadow-hard">
-        <h1 className="font-display text-4xl uppercase leading-none">
+      <div className="rounded-2xl border border-lime bg-night-2 p-5">
+        <h1 className="font-display text-4xl uppercase leading-none text-lime">
           Order placed ✓
         </h1>
-        <p className="mt-2">
+        <p className="mt-2 text-bone/85">
           Thank you, {order.customer_name}. We will contact you on {order.phone}{" "}
           to arrange payment and delivery.
         </p>
       </div>
 
-      <div className="mt-4 space-y-1 border-2 border-ink bg-white p-4 text-sm">
+      <div className="mt-4 space-y-1 rounded-xl border border-night-3 bg-night-2 p-4 text-sm">
         <p className="break-all">
-          <span className="text-gray-600">Order number:</span>{" "}
+          <span className="text-mist">Order number:</span>{" "}
           <span className="font-mono">{order.id}</span>
         </p>
         <p>
-          <span className="text-gray-600">Status:</span>{" "}
+          <span className="text-mist">Status:</span>{" "}
           <span
-            className={`border-2 border-ink px-2 py-0.5 text-xs font-bold uppercase ${
-              STATUS_STYLE[order.status] ?? "bg-white"
+            className={`rounded px-2 py-0.5 text-xs font-bold uppercase ${
+              STATUS_STYLE[order.status] ?? "bg-bone text-ink"
             }`}
           >
             {order.status}
           </span>
         </p>
         <p>
-          <span className="text-gray-600">Delivery address:</span> {order.address}
+          <span className="text-mist">Delivery address:</span> {order.address}
         </p>
       </div>
 
@@ -74,38 +74,36 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
         {order.items.map((item, i) => (
           <li
             key={i}
-            className="flex items-center gap-3 border-2 border-ink bg-white p-3"
+            className="flex items-center gap-3 rounded-xl border border-night-3 bg-night-2 p-3"
           >
-            <div className="h-16 w-16 shrink-0 overflow-hidden border-2 border-ink bg-gray-200">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-night-3">
               {item.image && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.image} alt="" className="h-full w-full object-cover" />
               )}
             </div>
-            <span className="flex-1 font-display text-lg uppercase">
-              {item.name}
-            </span>
-            <span className="font-bold">
+            <span className="flex-1 font-semibold">{item.name}</span>
+            <span className="font-bold text-lime">
               ₦{Number(item.price).toLocaleString()}
             </span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-6 flex items-center justify-between border-t-4 border-ink pt-4">
-        <span className="text-lg font-bold uppercase">Total</span>
-        <span className="border-2 border-ink bg-lime px-3 py-1 text-2xl font-bold">
+      <div className="mt-6 flex items-center justify-between border-t border-night-3 pt-4">
+        <span className="text-lg font-semibold">Total</span>
+        <span className="text-2xl font-bold text-lime">
           ₦{Number(order.total).toLocaleString()}
         </span>
       </div>
 
-      <p className="mt-6 text-sm text-gray-700">
+      <p className="mt-6 text-sm text-mist">
         Save this page&apos;s address to check on your order later.
       </p>
 
       <Link
         href="/shop"
-        className="mt-4 block w-full border-2 border-ink bg-ink p-3 text-center font-bold uppercase text-lime shadow-hard-sm"
+        className="mt-4 block w-full rounded-full bg-lime p-3 text-center font-bold text-ink"
       >
         Keep shopping
       </Link>
@@ -119,7 +117,7 @@ export default function OrderPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-6">Loading...</p>}>
+    <Suspense fallback={<p className="p-6 text-mist">Loading...</p>}>
       <OrderDetails params={params} />
     </Suspense>
   );

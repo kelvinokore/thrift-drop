@@ -3,15 +3,14 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ItemCard from "@/components/ItemCard";
-import { LogoFull } from "@/components/Logo";
 
 const LANES = [
-  { label: "Men", href: "/shop?department=men", color: "bg-[#2B4BFF] text-white" },
-  { label: "Women", href: "/shop?department=women", color: "bg-[#FF4FA3] text-black" },
-  { label: "Kids", href: "/shop?department=kids", color: "bg-[#FFD400] text-black" },
-  { label: "Teens", href: "/shop?department=teens", color: "bg-[#8A4DFF] text-white" },
-  { label: "Shoes", href: "/shop?category=Shoes", color: "bg-[#C6F432] text-black" },
-  { label: "Underwear", href: "/shop?category=Underwear", color: "bg-white text-black" },
+  { label: "Men", href: "/shop?department=men", img: "/lanes/men.jpg" },
+  { label: "Women", href: "/shop?department=women", img: "/lanes/women.jpg" },
+  { label: "Kids", href: "/shop?department=kids", img: "/lanes/kids.jpg" },
+  { label: "Teens", href: "/shop?department=teens", img: "/lanes/teens.jpg" },
+  { label: "Shoes", href: "/shop?category=Shoes", img: "/lanes/shoes.jpg" },
+  { label: "Underwear", href: "/shop?category=Underwear", img: "/lanes/underwear.jpg" },
 ];
 
 async function FreshDrops() {
@@ -26,7 +25,7 @@ async function FreshDrops() {
     .limit(6);
 
   if (error) {
-    return <p className="text-red-600">Could not load items: {error.message}</p>;
+    return <p className="text-red-400">Could not load items: {error.message}</p>;
   }
 
   return (
@@ -41,29 +40,47 @@ async function FreshDrops() {
 export default function Home() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-12 pt-6">
-      <section
-        className="border-4 border-ink bg-ink p-6 text-center md:p-10"
-        style={{ boxShadow: "6px 6px 0 #C6F432" }}
-      >
-        <LogoFull variant="dark" className="mx-auto w-full max-w-md" />
-        <p className="mx-auto mt-4 max-w-md text-base text-bone">
-          Secondhand fits with a story. Every item is one of a kind. Once e go,
-          e don go.
-        </p>
-        <Link
-          href="/shop"
-          className="mt-6 inline-block border-2 border-lime bg-lime px-6 py-3 font-bold uppercase tracking-wide text-ink"
-        >
-          Shop all drops
-        </Link>
+      <section className="relative overflow-hidden rounded-3xl border border-night-3 bg-night-2">
         <div
-          className="mt-8 h-3"
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url(/hero.jpg)" }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
           style={{
             background:
-              "repeating-linear-gradient(90deg,#C6F432 0 24px,#111 24px 48px)",
-            border: "2px solid #C6F432",
+              "linear-gradient(90deg, rgba(18,18,18,0.95) 0%, rgba(18,18,18,0.75) 45%, rgba(18,18,18,0.15) 100%)",
           }}
         />
+        <div
+          aria-hidden="true"
+          className="blob-a pointer-events-none absolute -left-10 top-0 h-64 w-64 rounded-full bg-lime/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="blob-b pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl"
+        />
+
+        <div className="relative px-6 py-14 md:px-12 md:py-24">
+          <p className="text-xs font-bold uppercase tracking-widest text-lime">
+            Okrika, but make it clean
+          </p>
+          <h1 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+            Fits with
+            <br />a story.
+          </h1>
+          <p className="mt-4 max-w-md text-bone/85">
+            Every piece is one of a kind. Once e go, e don go.
+          </p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-ink"
+          >
+            Shop all drops
+          </Link>
+        </div>
       </section>
 
       <section className="mt-10">
@@ -73,13 +90,13 @@ export default function Home() {
             <Link
               key={l.label}
               href={l.href}
-              className="group flex flex-col items-center"
+              className="group flex flex-col items-center gap-2"
             >
               <span
-                className={`flex aspect-square w-full max-w-24 items-center justify-center rounded-full border-2 border-ink font-display text-base uppercase shadow-hard-sm transition-transform group-hover:-translate-y-1 ${l.color}`}
-              >
-                {l.label}
-              </span>
+                className="aspect-square w-full max-w-24 rounded-full border border-night-3 bg-night-2 bg-cover bg-center transition group-hover:border-lime"
+                style={{ backgroundImage: `url(${l.img})` }}
+              />
+              <span className="text-sm font-semibold">{l.label}</span>
             </Link>
           ))}
         </div>
@@ -88,12 +105,12 @@ export default function Home() {
       <section className="mt-10">
         <div className="flex items-end justify-between">
           <h2 className="font-display text-3xl uppercase">Fresh drops</h2>
-          <Link href="/shop" className="text-sm font-bold underline">
+          <Link href="/shop" className="text-sm font-semibold text-lime underline">
             See all
           </Link>
         </div>
         <div className="mt-4">
-          <Suspense fallback={<p className="text-gray-600">Loading drops...</p>}>
+          <Suspense fallback={<p className="text-mist">Loading drops...</p>}>
             <FreshDrops />
           </Suspense>
         </div>

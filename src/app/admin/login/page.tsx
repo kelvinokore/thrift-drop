@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LogoMark } from "@/components/Logo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -42,12 +41,10 @@ export default function AdminLoginPage() {
   const input = "w-full border-2 border-ink bg-white p-3";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bone p-4">
+    <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm border-4 border-ink bg-white p-6 shadow-hard">
-        <div className="flex items-center gap-2">
-          <LogoMark size={36} />
-          <h1 className="font-display text-2xl uppercase">Admin login</h1>
-        </div>
+        <h1 className="font-display text-3xl uppercase">Admin login</h1>
+        <p className="mt-1 text-sm text-gray-700">Thrift Drop back room</p>
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <input

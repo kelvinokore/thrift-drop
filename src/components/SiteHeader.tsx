@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getCart } from "@/lib/cart";
-import { LogoMark } from "@/components/Logo";
 
 const LINKS = [
-  { label: "Men", href: "/shop?department=men", color: "bg-[#2B4BFF] text-white" },
-  { label: "Women", href: "/shop?department=women", color: "bg-[#FF4FA3] text-black" },
-  { label: "Kids", href: "/shop?department=kids", color: "bg-[#FFD400] text-black" },
-  { label: "Teens", href: "/shop?department=teens", color: "bg-[#8A4DFF] text-white" },
-  { label: "Shoes", href: "/shop?category=Shoes", color: "bg-[#C6F432] text-black" },
-  { label: "Underwear", href: "/shop?category=Underwear", color: "bg-white text-black" },
+  { label: "Shop all", href: "/shop" },
+  { label: "Men", href: "/shop?department=men" },
+  { label: "Women", href: "/shop?department=women" },
+  { label: "Kids", href: "/shop?department=kids" },
+  { label: "Teens", href: "/shop?department=teens" },
+  { label: "Shoes", href: "/shop?category=Shoes" },
+  { label: "Underwear", href: "/shop?category=Underwear" },
 ];
 
 const STRIP =
@@ -37,8 +37,8 @@ export default function SiteHeader() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b-4 border-ink bg-bone">
-      <div className="overflow-hidden bg-ink py-1 text-xs font-bold tracking-widest text-lime">
+    <header className="sticky top-0 z-40 bg-night text-bone">
+      <div className="overflow-hidden border-b border-night-3 bg-night-2 py-1 text-[11px] font-bold tracking-widest text-lime">
         <div className="marquee-track">
           <span className="whitespace-pre">{STRIP.repeat(6)}</span>
           <span className="whitespace-pre" aria-hidden="true">
@@ -51,31 +51,16 @@ export default function SiteHeader() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-2"
+          className="font-display text-3xl uppercase tracking-wide"
         >
-          <LogoMark size={36} />
-          <span className="font-display text-2xl uppercase tracking-wide">
-            Thrift Drop
-          </span>
+          Thrift Drop
         </Link>
-
-        <nav className="hidden flex-wrap items-center gap-2 md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-bold ${l.color}`}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
 
         <div className="flex items-center gap-2">
           <Link
             href="/cart"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-2 border-2 border-ink bg-lime px-3 py-1 text-sm font-bold shadow-hard-sm"
+            className="flex items-center gap-2 rounded-full bg-lime px-4 py-1.5 text-sm font-bold text-ink"
           >
             Cart
             <span className="rounded-full bg-ink px-2 text-xs text-lime">
@@ -88,36 +73,51 @@ export default function SiteHeader() {
             onClick={() => setOpen((o) => !o)}
             aria-label="Open menu"
             aria-expanded={open}
-            className="border-2 border-ink bg-white px-2 py-1 text-xl leading-none md:hidden"
+            className="rounded border border-night-3 px-2.5 py-1 text-xl leading-none md:hidden"
           >
             {open ? "✕" : "☰"}
           </button>
         </div>
       </div>
 
-      {open && (
-        <nav className="border-t-2 border-ink bg-bone px-4 py-3 md:hidden">
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/shop"
-              onClick={() => setOpen(false)}
-              className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-bold text-lime"
+      {/* Desktop: full-width bar, equal links, thin dividers */}
+      <nav className="hidden border-y border-night-3 md:block">
+        <ul className="mx-auto flex max-w-5xl">
+          {LINKS.map((l) => (
+            <li
+              key={l.label}
+              className="flex-1 border-r border-night-3 first:border-l"
             >
-              Shop all
-            </Link>
-            {LINKS.map((l) => (
               <Link
-                key={l.label}
                 href={l.href}
-                onClick={() => setOpen(false)}
-                className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-bold ${l.color}`}
+                className="block px-3 py-2.5 text-center text-xs font-bold uppercase tracking-widest hover:bg-night-2 hover:text-lime"
               >
                 {l.label}
               </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Phone: list with a line between rows */}
+      {open && (
+        <nav className="border-y border-night-3 md:hidden">
+          <ul className="divide-y divide-night-3">
+            {LINKS.map((l) => (
+              <li key={l.label}>
+                <Link
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="block px-4 py-3 text-sm font-bold uppercase tracking-widest hover:text-lime"
+                >
+                  {l.label}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </nav>
       )}
+      <div className="h-px bg-night-3 md:hidden" />
     </header>
   );
 }

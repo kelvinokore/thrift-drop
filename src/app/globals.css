@@ -4,6 +4,10 @@
   --color-bone: #f2efe6;
   --color-ink: #111111;
   --color-lime: #c6f432;
+  --color-night: #121212;
+  --color-night-2: #1e1e1e;
+  --color-night-3: #2e2e2e;
+  --color-mist: #9a9a90;
 
   --font-display: Impact, "Arial Narrow", "Arial Black", sans-serif;
   --font-body: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
@@ -12,13 +16,12 @@
   --shadow-hard-sm: 3px 3px 0 #111111;
 }
 
-html {
-  background: var(--color-bone);
+html,
+body {
+  background: var(--color-night);
 }
 
 body {
-  background: var(--color-bone);
-  color: var(--color-ink);
   font-family: var(--font-body);
 }
 
@@ -30,6 +33,16 @@ body {
 button,
 a {
   cursor: pointer;
+}
+
+/* Admin theme: sand + cobalt. Remaps the brand colours inside /admin only. */
+.admin-theme {
+  --color-bone: #e6decb;
+  --color-lime: #ffffff;
+}
+
+.admin-theme .bg-ink {
+  background-color: #2b4bff;
 }
 
 @keyframes marquee {
@@ -47,8 +60,28 @@ a {
   animation: marquee 30s linear infinite;
 }
 
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(30px, -20px) scale(1.15);
+  }
+}
+
+.blob-a {
+  animation: drift 14s ease-in-out infinite;
+}
+
+.blob-b {
+  animation: drift 18s ease-in-out infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .blob-a,
+  .blob-b {
     animation: none;
   }
 }

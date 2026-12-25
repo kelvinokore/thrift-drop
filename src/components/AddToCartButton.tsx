@@ -24,7 +24,7 @@ export default function AddToCartButton({
     return (
       <button
         disabled
-        className="mt-6 w-full cursor-not-allowed border-2 border-ink bg-gray-300 p-3 font-bold uppercase text-gray-600"
+        className="mt-6 w-full cursor-not-allowed rounded-full bg-night-3 p-3 font-bold text-mist"
       >
         Sold out · e don go
       </button>
@@ -35,7 +35,7 @@ export default function AddToCartButton({
     return (
       <Link
         href="/cart"
-        className="mt-6 block w-full border-2 border-ink bg-lime p-3 text-center font-bold uppercase shadow-hard-sm"
+        className="mt-6 block w-full rounded-full border border-lime p-3 text-center font-bold text-lime"
       >
         In cart ✓ View cart
       </Link>
@@ -45,7 +45,7 @@ export default function AddToCartButton({
   return (
     <button
       onClick={() => addToCart(itemId)}
-      className="mt-6 w-full border-2 border-ink bg-ink p-3 font-bold uppercase text-lime shadow-hard-sm transition-transform hover:-translate-y-1"
+      className="mt-6 w-full rounded-full bg-lime p-3 font-bold text-ink"
     >
       Add to cart
     </button>

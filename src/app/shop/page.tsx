@@ -37,6 +37,10 @@ function buildHref(current: Params, change: Partial<Params>) {
   return s ? `/shop?${s}` : "/shop";
 }
 
+const CHIP = "rounded-full border px-3 py-1 text-sm font-semibold";
+const CHIP_ON = `${CHIP} border-lime bg-lime text-ink`;
+const CHIP_OFF = `${CHIP} border-night-3 text-bone hover:border-lime`;
+
 function FilterGroup({
   title,
   options,
@@ -52,13 +56,11 @@ function FilterGroup({
 }) {
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold text-gray-600">{title}</p>
+      <p className="mb-2 text-sm font-semibold text-mist">{title}</p>
       <div className="flex flex-wrap gap-2">
         <Link
           href={buildHref(current, { [field]: undefined })}
-          className={`rounded-full border-2 border-black px-3 py-1 text-sm font-medium ${
-            !active ? "bg-black text-white" : "bg-white"
-          }`}
+          className={!active ? CHIP_ON : CHIP_OFF}
         >
           All
         </Link>
@@ -66,9 +68,7 @@ function FilterGroup({
           <Link
             key={o.value}
             href={buildHref(current, { [field]: o.value })}
-            className={`rounded-full border-2 border-black px-3 py-1 text-sm font-medium ${
-              active === o.value ? "bg-black text-white" : "bg-white"
-            }`}
+            className={active === o.value ? CHIP_ON : CHIP_OFF}
           >
             {o.label}
           </Link>
@@ -142,13 +142,13 @@ async function ShopContent({
       </div>
 
       {error && (
-        <p className="mt-6 text-red-600">Could not load items: {error.message}</p>
+        <p className="mt-6 text-red-400">Could not load items: {error.message}</p>
       )}
 
       {items && items.length === 0 && (
-        <p className="mt-8 text-gray-600">
+        <p className="mt-8 text-mist">
           Nothing dey here for these filters.{" "}
-          <Link href="/shop" className="underline">
+          <Link href="/shop" className="font-semibold text-lime underline">
             Clear filters
           </Link>
         </p>
@@ -169,14 +169,14 @@ export default function ShopPage({
   searchParams: Promise<Params>;
 }) {
   return (
-    <main className="mx-auto max-w-5xl p-6">
+    <main className="mx-auto max-w-5xl p-4 md:p-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-4xl uppercase">Shop</h1>
-        <Link href="/" className="text-sm underline">
+        <Link href="/" className="text-sm text-mist underline">
           Home
         </Link>
       </div>
-      <Suspense fallback={<p className="mt-6 text-gray-600">Loading...</p>}>
+      <Suspense fallback={<p className="mt-6 text-mist">Loading...</p>}>
         <ShopContent searchParams={searchParams} />
       </Suspense>
     </main>
