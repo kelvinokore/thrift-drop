@@ -13,7 +13,7 @@ export default function ThemeShell({
   return (
     <div
       className={`flex min-h-screen flex-col ${
-        admin ? "admin-theme bg-bone text-ink" : "bg-night text-bone"
+        admin ? "admin-theme bg-bone text-ink" : "shop-root bg-night text-bone"
       }`}
     >
       {children}

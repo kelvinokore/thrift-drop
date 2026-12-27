@@ -39,7 +39,7 @@ export default function ChannelTiles({ active }: { active?: string }) {
                     "linear-gradient(to top, rgba(18,18,18,0.9), rgba(18,18,18,0.1) 60%, transparent)",
                 }}
               />
-              <span className="absolute bottom-1.5 left-2 text-xs font-bold uppercase tracking-wide text-bone">
+              <span className="absolute bottom-1.5 left-2 text-xs font-bold uppercase tracking-wide text-[#f2efe6]">
                 {t.label}
               </span>
             </Link>

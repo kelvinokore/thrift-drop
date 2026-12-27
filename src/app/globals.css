@@ -35,6 +35,21 @@ a {
   cursor: pointer;
 }
 
+/* Light mode: remaps the shop colours. Photos are never touched. */
+html.light-theme {
+  --color-night: #f2efe6;
+  --color-night-2: #ffffff;
+  --color-night-3: #d8d2c2;
+  --color-mist: #5f5f56;
+  --color-bone: #111111;
+}
+
+/* Lime text is hard to read on light backgrounds, so use a deeper green there */
+html.light-theme .shop-root .text-lime:not(.bg-ink),
+html.light-theme .shop-root .hover\:text-lime:hover {
+  color: #4a6300;
+}
+
 /* Admin theme: sand + cobalt. Remaps the brand colours inside /admin only. */
 .admin-theme {
   --color-bone: #e6decb;
@@ -132,12 +147,92 @@ a {
   display: none;
 }
 
+/* Hero animation */
+@keyframes herozoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.hero-zoom {
+  animation: herozoom 20s ease-in-out infinite alternate;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.rise-1 {
+  animation-delay: 0.1s;
+}
+.rise-2 {
+  animation-delay: 0.35s;
+}
+.rise-3 {
+  animation-delay: 0.6s;
+}
+.rise-4 {
+  animation-delay: 0.9s;
+}
+
+@keyframes marker {
+  to {
+    background-size: 100% 0.16em;
+  }
+}
+
+.marker {
+  background: linear-gradient(#c6f432, #c6f432) no-repeat 0 92% / 0% 0.16em;
+  animation: marker 0.9s ease-out 1.1s forwards;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+
+.floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .blob-a,
   .blob-b,
   .tv-glow,
-  .tv-focus {
+  .tv-focus,
+  .hero-zoom,
+  .floaty {
     animation: none;
+  }
+
+  .rise {
+    opacity: 1;
+    animation: none;
+  }
+
+  .marker {
+    animation: none;
+    background-size: 100% 0.16em;
   }
 }

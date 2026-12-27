@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getCart } from "@/lib/cart";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const LINKS = [
   { label: "Shop all", href: "/shop" },
@@ -57,6 +58,8 @@ export default function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
+
           <Link
             href="/cart"
             onClick={() => setOpen(false)}

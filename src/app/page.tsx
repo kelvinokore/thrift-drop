@@ -59,7 +59,7 @@ async function Rows() {
 
   if (fresh.error) {
     return (
-      <p className="mt-10 text-red-400">
+      <p className="mt-10 text-red-500">
         Could not load items: {fresh.error.message}
       </p>
     );
@@ -81,10 +81,10 @@ async function Rows() {
 export default function Home() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-12 pt-6">
-      <section className="relative overflow-hidden rounded-3xl border border-night-3 bg-night-2">
+      <section className="relative overflow-hidden rounded-3xl border border-night-3 bg-[#1e1e1e] text-[#f2efe6]">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center"
+          className="hero-zoom absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url(/hero.jpg)" }}
         />
         <div
@@ -104,23 +104,44 @@ export default function Home() {
           className="blob-b pointer-events-none absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl"
         />
 
+        <div
+          aria-hidden="true"
+          className="floaty absolute right-8 top-8 hidden rounded border-2 border-[#111111] bg-lime px-3 py-1 font-display text-xl uppercase text-ink md:block"
+          style={{ "--r": "6deg" } as React.CSSProperties}
+        >
+          1 of 1
+        </div>
+        <div
+          aria-hidden="true"
+          className="floaty absolute bottom-10 right-28 hidden rounded border-2 border-[#111111] bg-[#FF4FA3] px-3 py-1 font-display text-xl uppercase text-ink md:block"
+          style={
+            { "--r": "-5deg", animationDelay: "-2s" } as React.CSSProperties
+          }
+        >
+          E don go
+        </div>
+
         <div className="relative px-6 py-14 md:px-12 md:py-24">
-          <span className="inline-block rounded-full bg-lime px-3 py-1 text-xs font-bold uppercase tracking-widest text-ink">
+          <span className="rise rise-1 inline-block rounded-full bg-lime px-3 py-1 text-xs font-bold uppercase tracking-widest text-ink">
             Okrika, but make it clean
           </span>
           <h1 className="tv-glow mt-4 font-display text-5xl uppercase leading-none md:text-7xl">
-            Fits with
-            <br />a story.
+            <span className="rise rise-2 block">Fits with</span>
+            <span className="rise rise-3 block">
+              a <span className="marker">story.</span>
+            </span>
           </h1>
-          <p className="mt-4 max-w-md text-bone/85">
+          <p className="rise rise-4 mt-4 max-w-md text-[#f2efe6]/85">
             Every piece is one of a kind. Once e go, e don go.
           </p>
-          <Link
-            href="/shop"
-            className="tv-tile mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-ink"
-          >
-            Shop all drops
-          </Link>
+          <div className="rise rise-4 mt-6">
+            <Link
+              href="/shop"
+              className="tv-tile inline-block rounded-full bg-lime px-6 py-3 font-bold text-ink"
+            >
+              Shop all drops
+            </Link>
+          </div>
         </div>
       </section>
 
