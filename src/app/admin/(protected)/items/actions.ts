@@ -44,11 +44,17 @@ export async function updateItem(formData: FormData) {
   const price = Number(formData.get("price"));
   const department = String(formData.get("department") ?? "unisex");
 
+  const costRaw = String(formData.get("cost_price") ?? "").trim();
+  const cost = costRaw === "" ? null : Number(costRaw);
+
   if (!name || !category || !size || !(price > 0)) {
     back("Please fill name, category, size and a price");
   }
   if (!DEPARTMENTS.includes(department)) {
     back("Please choose a department");
+  }
+  if (cost !== null && !(cost >= 0)) {
+    back("Cost price must be 0 or more");
   }
 
   const keptUrls = formData.getAll("keep").map(String);
@@ -97,7 +103,18 @@ export async function updateItem(formData: FormData) {
 
   if (error) back(error.message);
 
+  // Cost price lives in its own admin-only table
+  if (cost === null) {
+    await supabase.from("item_costs").delete().eq("item_id", id);
+  } else {
+    const { error: costError } = await supabase
+      .from("item_costs")
+      .upsert({ item_id: id, cost_price: cost });
+    if (costError) back(`Item saved, but the cost price was not: ${costError.message}`);
+  }
+
   revalidatePath("/admin/items");
+  revalidatePath("/admin");
   revalidatePath("/shop");
   revalidatePath("/");
   redirect("/admin/items");

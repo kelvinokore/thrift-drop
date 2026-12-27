@@ -16,11 +16,17 @@ export async function createItem(formData: FormData) {
   const price = Number(formData.get("price"));
   const department = String(formData.get("department") ?? "unisex");
 
+  const costRaw = String(formData.get("cost_price") ?? "").trim();
+  const cost = costRaw === "" ? null : Number(costRaw);
+
   if (!name || !category || !size || !(price > 0)) {
     redirect("/admin/items/new?error=Please+fill+name,+category,+size+and+a+price");
   }
   if (!DEPARTMENTS.includes(department)) {
     redirect("/admin/items/new?error=Please+choose+a+department");
+  }
+  if (cost !== null && !(cost >= 0)) {
+    redirect("/admin/items/new?error=Cost+price+must+be+0+or+more");
   }
 
   const files = formData
@@ -56,20 +62,38 @@ export async function createItem(formData: FormData) {
     imageUrls.push(data.publicUrl);
   }
 
-  const { error } = await supabase.from("items").insert({
-    name,
-    description: String(formData.get("description") ?? "").trim() || null,
-    price,
-    size,
-    category,
-    department,
-    condition: String(formData.get("condition")),
-    brand: String(formData.get("brand") ?? "").trim() || null,
-    images: imageUrls,
-  });
+  const { data: created, error } = await supabase
+    .from("items")
+    .insert({
+      name,
+      description: String(formData.get("description") ?? "").trim() || null,
+      price,
+      size,
+      category,
+      department,
+      condition: String(formData.get("condition")),
+      brand: String(formData.get("brand") ?? "").trim() || null,
+      images: imageUrls,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
-    redirect(`/admin/items/new?error=${encodeURIComponent(error.message)}`);
+  if (error || !created) {
+    redirect(`/admin/items/new?error=${encodeURIComponent(error?.message ?? "Could not save the item")}`);
+  }
+
+  if (cost !== null) {
+    const { error: costError } = await supabase
+      .from("item_costs")
+      .upsert({ item_id: created.id, cost_price: cost });
+
+    if (costError) {
+      redirect(
+        `/admin/items/${created.id}/edit?error=${encodeURIComponent(
+          `Item saved, but the cost price was not: ${costError.message}`
+        )}`
+      );
+    }
   }
 
   redirect("/admin/items");

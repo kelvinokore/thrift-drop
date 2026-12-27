@@ -13,6 +13,13 @@ async function ItemsTable() {
     .select("id, name, category, department, size, price, is_sold, images")
     .order("created_at", { ascending: false });
 
+  const { data: costs } = await supabase
+    .from("item_costs")
+    .select("item_id, cost_price");
+  const costMap = new Map(
+    (costs ?? []).map((c) => [c.item_id as string, Number(c.cost_price)])
+  );
+
   return (
     <>
       {error && (
@@ -26,6 +33,8 @@ async function ItemsTable() {
       <ul className="mt-6 space-y-3">
         {items?.map((item) => {
           const photo = item.images?.[0];
+          const cost = costMap.get(item.id);
+          const profit = cost === undefined ? null : Number(item.price) - cost;
           return (
             <li
               key={item.id}
@@ -48,6 +57,20 @@ async function ItemsTable() {
                 <p className="font-bold">
                   ₦{Number(item.price).toLocaleString()}
                 </p>
+                {profit === null ? (
+                  <p className="text-xs text-gray-600">No cost price yet</p>
+                ) : (
+                  <p className="text-xs text-gray-700">
+                    Cost ₦{cost!.toLocaleString()} ·{" "}
+                    <span
+                      className={`font-bold ${
+                        profit >= 0 ? "text-green-700" : "text-red-600"
+                      }`}
+                    >
+                      Profit ₦{profit.toLocaleString()}
+                    </span>
+                  </p>
+                )}
               </div>
 
               <span

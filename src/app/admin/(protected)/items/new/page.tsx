@@ -40,7 +40,15 @@ async function NewItemForm({
       >
         <input name="name" placeholder="Name (e.g. Vintage Denim Jacket)" required className={input} />
         <textarea name="description" placeholder="Description" rows={3} className={input} />
-        <input name="price" type="number" min="1" step="1" placeholder="Price in ₦" required className={input} />
+
+        <div className="grid grid-cols-2 gap-3">
+          <input name="price" type="number" min="1" step="1" placeholder="Selling price in ₦" required className={input} />
+          <input name="cost_price" type="number" min="0" step="1" placeholder="Cost price in ₦ (private)" className={input} />
+        </div>
+        <p className="-mt-2 text-xs text-gray-700">
+          The cost price is what you paid for the piece. Only admins can see it.
+        </p>
+
         <input name="size" placeholder="Size (e.g. M, 42, One size)" required className={input} />
 
         <select name="department" defaultValue="unisex" className={input}>
