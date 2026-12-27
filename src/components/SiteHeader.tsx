@@ -19,6 +19,9 @@ const LINKS = [
 const STRIP =
   "NEW DROP  ·  ONE PIECE, ONE OWNER  ·  OKRIKA, BUT MAKE IT CLEAN  ·  E GO GO FAST  ·  ";
 
+const LINK_STYLE =
+  "text-xs font-bold uppercase tracking-widest text-mist underline-offset-8 hover:text-bone hover:underline hover:decoration-lime hover:decoration-2";
+
 export default function SiteHeader() {
   const pathname = usePathname();
   const [count, setCount] = useState(0);
@@ -38,8 +41,8 @@ export default function SiteHeader() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-40 bg-night text-bone">
-      <div className="overflow-hidden border-b border-night-3 bg-night-2 py-1 text-[11px] font-bold tracking-widest text-lime">
+    <header className="sticky top-0 z-40 border-b border-night-3 bg-night text-bone">
+      <div className="overflow-hidden bg-night-2 py-1 text-[11px] font-bold tracking-widest text-lime">
         <div className="marquee-track">
           <span className="whitespace-pre">{STRIP.repeat(6)}</span>
           <span className="whitespace-pre" aria-hidden="true">
@@ -48,7 +51,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pb-2 pt-3">
         <Link
           href="/"
           onClick={() => setOpen(false)}
@@ -76,25 +79,19 @@ export default function SiteHeader() {
             onClick={() => setOpen((o) => !o)}
             aria-label="Open menu"
             aria-expanded={open}
-            className="rounded border border-night-3 px-2.5 py-1 text-xl leading-none md:hidden"
+            className="rounded-full border border-night-3 px-3 py-1 text-xl leading-none md:hidden"
           >
             {open ? "✕" : "☰"}
           </button>
         </div>
       </div>
 
-      {/* Desktop: full-width bar, equal links, thin dividers */}
-      <nav className="hidden border-y border-night-3 md:block">
-        <ul className="mx-auto flex max-w-5xl">
+      {/* Desktop: plain text links, no boxes */}
+      <nav className="hidden pb-3 md:block">
+        <ul className="mx-auto flex max-w-5xl flex-wrap justify-center gap-x-8 gap-y-1 px-4">
           {LINKS.map((l) => (
-            <li
-              key={l.label}
-              className="flex-1 border-r border-night-3 first:border-l"
-            >
-              <Link
-                href={l.href}
-                className="block px-3 py-2.5 text-center text-xs font-bold uppercase tracking-widest hover:bg-night-2 hover:text-lime"
-              >
+            <li key={l.label}>
+              <Link href={l.href} className={LINK_STYLE}>
                 {l.label}
               </Link>
             </li>
@@ -102,16 +99,16 @@ export default function SiteHeader() {
         </ul>
       </nav>
 
-      {/* Phone: list with a line between rows */}
+      {/* Phone: simple list */}
       {open && (
-        <nav className="border-y border-night-3 md:hidden">
-          <ul className="divide-y divide-night-3">
+        <nav className="px-4 pb-4 md:hidden">
+          <ul className="space-y-1">
             {LINKS.map((l) => (
               <li key={l.label}>
                 <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block px-4 py-3 text-sm font-bold uppercase tracking-widest hover:text-lime"
+                  className="block py-2 text-sm font-bold uppercase tracking-widest hover:text-lime"
                 >
                   {l.label}
                 </Link>
@@ -120,7 +117,6 @@ export default function SiteHeader() {
           </ul>
         </nav>
       )}
-      <div className="h-px bg-night-3 md:hidden" />
     </header>
   );
 }
