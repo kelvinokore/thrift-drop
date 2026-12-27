@@ -25,10 +25,21 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
-      className="rounded-full border border-night-3 px-3 py-1.5 text-sm font-bold hover:border-lime"
+      title={light ? "Dark mode" : "Light mode"}
+      className="grid h-10 w-10 place-items-center rounded-full border border-night-3 hover:border-lime"
     >
-      {light ? "☾" : "☀"}
-      <span className="ml-1 hidden sm:inline">{light ? "Dark" : "Light"}</span>
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+      </svg>
     </button>
   );
 }
