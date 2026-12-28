@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -20,9 +21,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body className="antialiased">
         <ThemeShell>
           <SiteHeader />
@@ -30,6 +28,9 @@ export default function RootLayout({
           <SiteFooter />
         </ThemeShell>
       </body>
+      <Script id="theme-init" strategy="beforeInteractive">
+        {THEME_SCRIPT}
+      </Script>
     </html>
   );
 }
