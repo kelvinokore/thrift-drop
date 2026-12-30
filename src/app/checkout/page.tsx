@@ -54,6 +54,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     const form = new FormData(e.currentTarget);
+    const button = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const byBank = button?.value === "bank";
     const supabase = createClient();
 
     const { data, error } = await supabase.rpc("place_order", {
@@ -83,6 +85,17 @@ export default function CheckoutPage() {
       setSubmitting(false);
       return;
     }
+
+    if (!byBank) {
+      clearCart();
+      window.location.assign(`/api/paystack/start?order=${data}`);
+      return;
+    }
+
+    // Hold the items for 24 hours while the buyer transfers
+    const choice = new FormData();
+    choice.set("order", String(data));
+    await fetch("/api/paystack/bank", { method: "POST", body: choice }).catch(() => {});
 
     // Tell the shop owner a new order arrived (never blocks the customer)
     fetch("/api/notify-order", {
@@ -175,11 +188,11 @@ export default function CheckoutPage() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <input name="name" placeholder="Full name" required className={input} />
               <input name="phone" type="tel" placeholder="Phone number" required className={input} />
-              <input name="email" type="email" placeholder="Email (optional)" className={input} />
+              <input name="email" type="email" placeholder="Email" required className={input} />
               <textarea name="address" placeholder="Delivery address" rows={3} required className={input} />
 
               <p className="text-sm text-mist">
-                You pay by bank transfer after placing the order. We will show the account details on the next page.
+                Pay online with Paystack (items held 30 minutes) or by bank transfer (held 24 hours).
               </p>
 
               <button
@@ -187,7 +200,15 @@ export default function CheckoutPage() {
                 disabled={submitting}
                 className="w-full rounded-full bg-lime p-3 font-bold text-ink disabled:opacity-50"
               >
-                {submitting ? "Placing order..." : "Place order"}
+                {submitting ? "Placing order..." : "Pay now with Paystack"}
+              </button>
+              <button
+                type="submit"
+                value="bank"
+                disabled={submitting}
+                className="w-full rounded-full border border-night-3 p-3 font-bold disabled:opacity-50"
+              >
+                Pay by bank transfer instead
               </button>
             </form>
           ) : (

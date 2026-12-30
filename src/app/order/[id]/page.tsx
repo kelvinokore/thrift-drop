@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { PAYMENT } from "@/lib/shop-config";
+import { adminDb } from "@/lib/payments";
 
 type OrderData = {
   id: string;
@@ -27,7 +28,12 @@ const STATUS_STYLE: Record<string, string> = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pay?: string }>;
+};
+
+async function OrderDetails({ params, searchParams }: Props) {
   await connection();
 
   const { id } = await params;
@@ -38,6 +44,14 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
 
   if (error || !data) notFound();
   const order = data as OrderData;
+
+  const { pay } = await searchParams;
+  const { data: payment } = await adminDb()
+    .from("orders")
+    .select("payment_method, paid_at, needs_refund")
+    .eq("id", id)
+    .single();
+  const byBank = payment?.payment_method === "bank_transfer";
 
   const ref = order.id.slice(0, 8).toUpperCase();
   const amount = Number(order.total).toLocaleString();
@@ -50,15 +64,44 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
     <main className="mx-auto max-w-2xl p-4 md:p-6">
       <div className="rounded-2xl border border-lime bg-night-2 p-5">
         <h1 className="font-display text-4xl uppercase leading-none text-lime">
-          Order placed ✓
+          {payment?.paid_at ? "Payment received ✓" : order.status === "cancelled" ? "Order cancelled" : "Order placed"}
         </h1>
         <p className="mt-2 text-bone/85">
-          Thank you, {order.customer_name}. Your pieces are reserved for you.
-          Please pay by bank transfer to confirm your order.
+          {payment?.needs_refund
+            ? "Your payment arrived after this order was cancelled. We will refund you."
+            : payment?.paid_at
+              ? `Thank you, ${order.customer_name}. Your order is paid.`
+              : order.status === "pending"
+                ? `Thank you, ${order.customer_name}. Your pieces are reserved. Pay to confirm your order.`
+                : `Order status: ${order.status}.`}
         </p>
       </div>
 
-      {order.status === "pending" && (
+      {order.status === "pending" && !payment?.paid_at && (
+        <div className="mt-4 space-y-3">
+          {pay && pay !== "paid" && (
+            <p className="rounded-lg border border-[#FF4FA3] p-3 font-semibold text-[#FF4FA3]">
+              Payment not completed. You can try again or pay by bank transfer.
+            </p>
+          )}
+          <a
+            href={`/api/paystack/start?order=${order.id}`}
+            className="block w-full rounded-full bg-lime p-3 text-center font-bold text-ink"
+          >
+            Pay ₦{amount} with Paystack
+          </a>
+          {!byBank && (
+            <form action="/api/paystack/bank" method="post">
+              <input type="hidden" name="order" value={order.id} />
+              <button className="w-full rounded-full border border-night-3 p-3 font-bold">
+                Pay by bank transfer instead
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {order.status === "pending" && !payment?.paid_at && byBank && (
         <div className="mt-4 rounded-2xl border border-night-3 bg-night-2 p-5">
           <h2 className="font-display text-2xl uppercase">How to pay</h2>
           <dl className="mt-3 space-y-2 text-sm">
@@ -164,14 +207,10 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-export default function OrderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function OrderPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<p className="p-6 text-mist">Loading...</p>}>
-      <OrderDetails params={params} />
+      <OrderDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
